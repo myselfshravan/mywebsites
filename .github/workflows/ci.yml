@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # weekly: catch link rot
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Lint HTML
+        run: npx --yes htmlhint@1 index.html
+      - name: Check JavaScript syntax
+        run: node --check Nscript.js
+      - name: Check every linked site is live
+        run: node scripts/check-links.mjs
